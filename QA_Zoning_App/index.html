@@ -1,61 +1,10 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zoning Data QA Tool: interactive demo</title>
-<style>
-:root{--brand:#4153a8;--soft:#eef0fb;--ink:#1d2433;--muted:#667085;--line:#e4e7ee;--bg:#f5f6fa;--card:#fff;--ok:#12875a;--okbg:#e6f6ee;--warn:#b26a00;--warnbg:#fff4e0;--bad:#c8372d;--badbg:#fdecea}
-*{box-sizing:border-box}body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-.demo{background:var(--warnbg);color:var(--warn);text-align:center;padding:6px 12px;font-weight:600}
-.app{display:flex;min-height:calc(100vh - 33px)}aside{width:230px;flex:none;background:var(--card);border-right:1px solid var(--line);padding:14px 10px}
-aside b.t{display:block;font-size:16px;padding:0 10px 4px}.nt{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:12px 10px 4px}
-nav button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;padding:8px 10px;border-radius:9px;cursor:pointer;color:var(--ink)}
-nav button.on{background:var(--soft);color:var(--brand);font-weight:600}
-main{flex:1;min-width:0;padding:22px 28px}h1{font-size:22px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;overflow-x:auto}
-.stats{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}.stat{flex:1;min-width:140px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}.stat b{font-size:30px;display:block}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-.note{border-radius:10px;padding:10px 14px;margin:8px 0}.note.ok{background:var(--okbg)}.note.warn{background:var(--warnbg)}.note.bad{background:var(--badbg)}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
-.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 15px;border-radius:10px;cursor:pointer;margin:4px 6px 4px 0}
-.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
-.drop{border:2px dashed #a9b2dd;border-radius:14px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;margin-bottom:10px}
-.bar{height:10px;background:var(--soft);border-radius:8px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .4s}
-svg{max-width:100%;height:auto}svg polygon{stroke:#fff;stroke-width:2;cursor:pointer}svg polygon:hover{opacity:.75}
-@media(max-width:700px){.app{display:block}aside{width:auto;border:0}nav button{display:inline-block;width:auto}.nt{display:none}main{padding:16px}}
-</style></head><body>
-<div class="demo">Demonstration with fictional data. This page does not upload, read or process any files.</div>
-<div class="app"><aside><b class="t">Zoning Data QA</b><nav id="nav"></nav></aside><main id="v"></main></div>
-<script>
-const $=s=>document.querySelector(s), card=h=>`<div class="card">${h}</div>`, note=(k,t)=>`<div class="note ${k}">${t}</div>`;
-const tbl=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
-const head=(t,s)=>`<h1>${t}</h1><p class="sub">${s}</p>`;
-const stats=a=>`<div class="stats">${a.map(([n,l,k])=>`<div class="stat"><b class="${k||''}">${n}</b>${l}</div>`).join('')}</div>`;
-const zones=[["R-1","Single Family Residential","#f6d55c","30,30 200,20 220,150 40,170"],["R-2","Two Family Residential","#f4a259","200,20 370,40 350,150 220,150"],["C-1","General Commercial","#e76f51","370,40 560,30 540,160 350,150"],["I-1","Light Industrial","#8e7dbe","40,170 220,150 250,300 60,310"],["A-1","Agricultural","#8ab17d","220,150 350,150 540,160 560,300 250,300"]];
-let pairs=[["12, 31","Automobile repair shop","Automobile repair shops","98%"],["8, 19","Child care center","Childcare center","96%"],["22, 40","Retail store","Retail stores","96%"]];
-const views={
-"QA results":()=>head("QA results","Sample folder: demo_city / PLU")+stats([[9,"Checks passed","ok"],[2,"Warnings","warn"],[1,"Errors to fix","bad"]])+card(note('ok','✓ File names follow the naming pattern')+note('ok','✓ PDF name is correct')+note('warn','! Similar uses need review')+note('warn','! One zone is in PLU but not on the map')+note('bad','✕ Empty cell in the Controls file')),
-"PLU duplicates":()=>head("Duplicate and similar uses",'Look-alike uses are listed. Clearly different ones ("with" vs "without") are not.')+card((pairs.length?tbl(["Rows","Use 1","Use 2","Score",""],pairs.map((p,i)=>[...p,`<button class="btn" data-merge="${i}">Mark fixed</button>`])):note('ok','✓ No duplicate or similar uses left'))),
-"Zone codes":()=>head("Zone codes","Map zone codes compared with the PLU files")+stats([[5,"Zones on map"],[0,"Missing zones","ok"],[1,"Extra zones","warn"]])+card(tbl(["Zone code","Zone name","Status"],zones.map(z=>[z[0],z[1],'<span class="ok">Matched</span>']).concat([["PUD","Planned Unit Development",'<span class="warn">Not on map</span>']]))),
-"Start a new city":()=>head("Start a new city","Drop a zipped shapefile to set up folders, zone codes and names")+card(`<div class="drop" id="drop">Drag a SHP zip here, or click to load the sample</div><div id="out"></div>`),
-"SHP map":()=>head("Quick map view","Click a district")+card(`<svg viewBox="0 0 590 330">${zones.map((z,i)=>`<polygon points="${z[3]}" fill="${z[2]}" data-z="${i}"><title>${z[0]}</title></polygon>`).join('')}</svg><div id="zi">${note('warn','Select a district to see its code and name.')}</div>`),
-"Extract data":()=>head("Extract data","Read the ordinance, answer open questions, then write the files")+card(`<button class="btn p" id="read">Read the ordinance</button><button class="btn" id="reset">Reset</button><div class="bar"><i id="fill"></i></div><div id="step">Ready.</div><div id="q"></div>`),
-"PDF to Word":()=>head("PDF to Word","Normal conversion first, OCR for scanned pages")+card(`<div class="drop" id="pdf">Click to convert the sample ordinance</div><div class="bar"><i id="fill"></i></div><div id="step"></div>`),
-"Settings and AI":()=>head("Settings and AI","Optional providers with automatic fallback (sample usage)")+card(tbl(["Provider","Status","Sample usage today"],[["Groq","First choice for duplicate checks",'<div class="bar"><i style="width:35%"></i></div>'],["Google Gemini","First choice for ordinance reading",'<div class="bar"><i style="width:55%"></i></div>'],["OpenRouter","Fallback",'<div class="bar"><i style="width:10%"></i></div>'],["Built-in rules","Used when no AI is available","No limit"]]))
-};
-let cur="QA results",run=0;
-function progress(steps,done){const id=++run;let i=0;const t=()=>{if(id!==run||!$('#fill'))return;$('#fill').style.width=(i+1)/steps.length*100+'%';$('#step').textContent=steps[i];if(++i<steps.length)setTimeout(t,600);else done&&done();};t();}
-function show(n){cur=n;run++;$('#nav').innerHTML=Object.keys(views).map(k=>`<button class="${k===n?'on':''}" data-v="${k}">${k}</button>`).join('');$('#v').innerHTML=views[n]();}
-const load=()=>$('#out').innerHTML=note('ok','✓ Sample city created: 5 zones found')+tbl(["Zone code","Zone name"],zones.map(z=>[z[0],z[1]]));
-document.addEventListener('click',e=>{const t=e.target,d=t.dataset;
-if(d.v)show(d.v);
-else if(d.merge!==undefined){pairs.splice(+d.merge,1);show(cur);}
-else if(d.z!==undefined)$('#zi').innerHTML=note('ok',`<b>${zones[d.z][0]}</b>: ${zones[d.z][1]}`);
-else if(t.id==='drop')load();
-else if(t.id==='read')progress(["Opening PDF…","Reading districts…","Reading use tables…","Reading standards…","Done. One question needs your answer."],()=>$('#q').innerHTML=note('warn','Which zone type fits "Agricultural Residential"?<br><button class="btn" data-a="Mixed">Mixed</button><button class="btn" data-a="Residential">Residential</button>'));
-else if(d.a)$('#q').innerHTML=note('ok',`Answer saved: ${d.a}. In the app, "Add data to the files" now fills Zone Type, PLU and Controls.`);
-else if(t.id==='reset')show(cur);
-else if(t.id==='pdf')progress(["Checking pages…","Converting text…","OCR on scanned pages…","Done. In the app the Word file is saved next to the PDF."]);
-});
-document.addEventListener('dragover',e=>e.preventDefault());
-document.addEventListener('drop',e=>{e.preventDefault();if(cur==="Start a new city")load();});
-show(cur);
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zoning Data QA Tool: screen tour</title>
+<style>body{margin:0;background:#12152a;color:#e8eaf2;font:15px/1.6 "Segoe UI",system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:20px 16px}h1{font-size:22px;margin:0 0 12px}button{font:inherit;background:#1a1e36;color:#e8eaf2;border:1px solid #2c3350;border-radius:10px;padding:8px 14px;margin:0 6px 8px 0;cursor:pointer}button.on{background:#4153a8;border-color:#8d9bf0}img{width:100%;border-radius:10px;border:1px solid #2c3350;cursor:pointer}a{color:#8d9bf0}</style></head><body><main>
+<h1>Zoning Data QA Tool: screen tour</h1><div id="tabs"></div><h2 id="t"></h2><p id="d"></p><img id="i" alt=""><p><button id="prev">Previous</button><button id="next">Next</button></p>
+<p><a href="https://github.com/hassanarshed6-alt/GIS-Portfolio/tree/main/QA_Zoning_App">Read the full case study</a></p></main><script>
+const S=[["01_start_new_city", "Start a new city", "The analyst types the city, county and state, then drops in the zipped shapefile and, optionally, the ordinance PDF. The app previews the folder and file names it will create (here for Pearsall, Texas), confirms the shapefile was found, and can also convert the PDF to Word."], ["02_shp_map", "Shapefile map", "A zipped shapefile dropped into Quick view is mapped without adding anything to the city folders. Clicking a district shows its zone code, zone name and geometry type. The same screen exports the list of unique zones."], ["03_extract_data", "Extract data", "The app reads the ordinance for the chosen city with a live progress bar through five stages: read the PDF, Zone Type, PLU, Controls and final checks. City files are not changed until the analyst chooses to add the data."], ["04_qa_results", "QA results", "One run summarises passed checks, warnings and errors: folder structure, file and PDF names, zone codes and duplicates. Here 21 checks pass and 1 error is flagged, a zone on the map that is missing from the PLU files. Sidebar badges show where to look."], ["05_ai_usage_system_check", "AI usage and system check", "Requests and tokens are tracked for Groq, Google Gemini and OpenRouter, with per-minute and per-day limits. The system check below confirms the components the app needs are installed."]];let n=0;const $=i=>document.getElementById(i);
+function show(k){n=(k+S.length)%S.length;const[f,t,d]=S[n];$("t").textContent=t;$("d").textContent=d;$("i").src="screenshots/"+f+".png";$("i").alt=t;[...$("tabs").children].forEach((b,j)=>b.className=j===n?"on":"")}
+S.forEach((s,j)=>{const b=document.createElement("button");b.textContent=s[1];b.onclick=()=>show(j);$("tabs").appendChild(b)});
+$("prev").onclick=()=>show(n-1);$("next").onclick=$("i").onclick=()=>show(n+1);
+document.onkeydown=e=>{if(e.key==="ArrowRight")show(n+1);if(e.key==="ArrowLeft")show(n-1)};show(0);
 </script></body></html>

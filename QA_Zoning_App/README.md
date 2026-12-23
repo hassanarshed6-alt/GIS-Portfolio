@@ -4,9 +4,9 @@
 
 **Author:** Muneeb Ul Hassan · **Domain:** GIS, urban planning data, automation · **Platform:** Windows desktop
 
-### ▶ [Open the interactive demo](https://hassanarshed6-alt.github.io/GIS-Portfolio/QA_Zoning_App/)
+### ▶ [Open the interactive screen tour](https://hassanarshed6-alt.github.io/GIS-Portfolio/QA_Zoning_App/)
 
-> A showcase with fictional data. The production source code, rules and city data are not published. Screenshots come from the demo, which recreates the interface in simplified form. Built with the help of AI coding assistants (Codex and Claude).
+> A project showcase. The production source code and rules are not published. Built with the help of AI coding assistants (Codex and Claude).
 
 ---
 
@@ -59,22 +59,34 @@ Optional Groq, Google Gemini and OpenRouter keys, with key testing, usage limits
 | Uses were guessed from district names | Uses not written in the ordinance are removed and listed |
 | Development standards came out thin | Condition details captured and a second, closer read added |
 
-## Screenshots
+## Application walkthrough
 
-**QA results**
-![QA results](screenshots/01_qa_results.png)
+Screenshots of the desktop application.
 
-**Duplicate and similar uses**
-![PLU duplicates](screenshots/02_plu_duplicates.png)
+### 1. Start a new city
+![Start a new city](screenshots/01_start_new_city.png)
 
-**Start a new city**
-![New city](screenshots/03_new_city.png)
+The analyst types the city, county and state, then drops in the zipped shapefile and, optionally, the ordinance PDF. The app previews the folder and file names it will create (here for Pearsall, Texas), confirms the shapefile was found, and can also convert the PDF to Word.
 
-**Quick map view**
-![Map](screenshots/04_shp_map.png)
+### 2. Shapefile map
+![Shapefile map](screenshots/02_shp_map.png)
 
-**Data extraction with a review question**
-![Extract data](screenshots/05_extract_data.png)
+A zipped shapefile dropped into Quick view is mapped without adding anything to the city folders. Clicking a district shows its zone code, zone name and geometry type. The same screen exports the list of unique zones.
+
+### 3. Extract data
+![Extract data](screenshots/03_extract_data.png)
+
+The app reads the ordinance for the chosen city with a live progress bar through five stages: read the PDF, Zone Type, PLU, Controls and final checks. City files are not changed until the analyst chooses to add the data.
+
+### 4. QA results
+![QA results](screenshots/04_qa_results.png)
+
+One run summarises passed checks, warnings and errors: folder structure, file and PDF names, zone codes and duplicates. Here 21 checks pass and 1 error is flagged, a zone on the map that is missing from the PLU files. Sidebar badges show where to look.
+
+### 5. AI usage and system check
+![AI usage and system check](screenshots/05_ai_usage_system_check.png)
+
+Requests and tokens are tracked for Groq, Google Gemini and OpenRouter, with per-minute and per-day limits. The system check below confirms the components the app needs are installed.
 
 ## Architecture
 ```mermaid
