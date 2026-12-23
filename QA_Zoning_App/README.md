@@ -50,8 +50,8 @@ The app reads ordinance PDFs, using OCR for scanned pages, and converts them to 
 ### 7. AI providers and rules layer
 Optional Groq, Google Gemini and OpenRouter keys, with key testing, usage limits and automatic fallback. Without a key, built-in rules are used. Classification rules learned from completed work are kept in a replaceable layer, so they can improve without rebuilding the app.
 
-## Problems solved along the way (V15)
-| Problem | Improvement |
+## Reader improvements made in V15
+| Problem found in testing | Change made |
 |---|---|
 | District purpose text was missed | Copied from the ordinance's own purpose section |
 | Conditional-use table columns were skipped | Permitted and conditional columns are both read |
